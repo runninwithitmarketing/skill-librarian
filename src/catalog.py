@@ -92,16 +92,23 @@ def _parse_front_matter(text: str) -> dict[str, str]:
 
 
 def load_catalog(root: str | Path) -> list[Skill]:
-    """Load every SKILL.md under `root`, one folder per skill."""
+    """Load every SKILL.md under `root` at any depth, one folder per skill.
+
+    Hermes Agent keeps skills in nested category folders such as
+    skills/productivity/job-search/SKILL.md, so the walk is recursive."""
     root = Path(root).expanduser()
     skills: list[Skill] = []
-    for path in sorted(root.glob("*/SKILL.md")):
+    for path in sorted(root.rglob("SKILL.md")):
         fields = _parse_front_matter(path.read_text(encoding="utf-8"))
         name = fields.get("name") or path.parent.name
         description = fields.get("description", "").strip()
         if description:
             skills.append(
-                Skill(name=name, description=description, folder=path.parent.name)
+                Skill(
+                    name=name,
+                    description=description,
+                    folder=str(path.parent.relative_to(root)),
+                )
             )
     return skills
 

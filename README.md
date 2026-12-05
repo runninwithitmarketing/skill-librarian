@@ -4,6 +4,8 @@ Ask it out loud which skill to use for a task, and it searches a folder of `SKIL
 
 It is a small, complete example of the two things a voice agent has to get right. The conversation loop runs on [LiveKit Agents](https://docs.livekit.io/agents/) with the OpenAI Realtime API for speech in, reasoning, and speech out. The grounding lives in two plain Python functions, a keyword search over the catalog and a reader for one skill's details, which the model calls as tools.
 
+It is also a voice companion to [Hermes Skill Deck](https://github.com/runninwithitmarketing/hermes-skill-deck), a Mac app for searching the skills an AI assistant can use. Pointed at a real Hermes skills folder through `SKILLS_DIR`, the same code loaded 302 skills and found the right one for spoken requests such as "find jobs and tailor a resume" and "cut the dead air from a screen recording".
+
 ## A recorded conversation
 
 The caller below is a synthesized voice, not a person. `scripts/talk.py` speaks the questions into the room and records the agent. This run is from December 4, 2026 on a local self-hosted LiveKit server. Listen in `demo/conversation.mp3`.
@@ -55,7 +57,7 @@ You need Python 3.10 to 3.14, [uv](https://docs.astral.sh/uv/), the LiveKit serv
 ```bash
 cp .env.example .env.local          # add OPENAI_API_KEY, keep the dev server values
 uv sync                             # creates .venv from uv.lock
-uv run pytest                       # 13 tests. The agent tests need the key and cost under a cent.
+uv run pytest                       # 14 tests. The agent tests need the key and cost under a cent.
 
 # terminal 1, a self-hosted server in dev mode
 livekit-server --dev --bind 127.0.0.1
@@ -75,7 +77,7 @@ To talk to it yourself, open the room in any LiveKit client, for example `lk roo
 
 Checked on December 4, 2026 with livekit-agents 1.9.1, livekit-server 1.13.11, and the default OpenAI realtime model.
 
-- 13 tests pass. Eight cover the catalog. Four run the agent in process and assert that it calls `search_skills` before recommending, that it calls `get_skill_details` when asked what a skill does, that it says no skill covers taxes, and that answers stay under 70 words with no markdown. One covers the minimum score rule.
+- 14 tests pass. Ten cover the catalog, including one for nested category folders. Four run the agent in process and assert that it calls `search_skills` before recommending, that it calls `get_skill_details` when asked what a skill does, that it says no skill covers taxes, and that answers stay under 70 words with no markdown. One covers the minimum score rule.
 - One live four-turn voice conversation ran end to end on a local server, recorded above. First agent audio arrived 2.3 to 3.1 seconds after the caller finished each question.
 
 Not checked.

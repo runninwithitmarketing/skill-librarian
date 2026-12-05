@@ -24,6 +24,18 @@ def test_loads_name_and_description(skills):
     )
 
 
+def test_loads_nested_category_folders(tmp_path):
+    """Hermes Agent keeps skills in category folders, so the walk must be recursive."""
+    deep = tmp_path / "productivity" / "job-search"
+    deep.mkdir(parents=True)
+    (deep / "SKILL.md").write_text(
+        "---\nname: job-search\ndescription: Use when finding jobs or tailoring a resume.\n---\n# job-search\n"
+    )
+    skills = load_catalog(tmp_path)
+    assert [s.name for s in skills] == ["job-search"]
+    assert skills[0].folder == "productivity/job-search"
+
+
 def test_search_finds_the_report_skill(skills):
     hits = search("I need to write a weekly report for a client", skills)
     assert hits, "expected at least one match"
